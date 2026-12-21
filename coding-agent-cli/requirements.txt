@@ -1,0 +1,3 @@
+pydantic-ai>=2.62,<3
+prompt-toolkit
+rich
