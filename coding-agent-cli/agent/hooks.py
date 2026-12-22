@@ -8,7 +8,7 @@ from typing import Any
 
 from pydantic_ai.capabilities import Hooks
 
-@dataClass
+@dataclass
 class ApiCall:
     """
     metadata for a single model API call. before_model_request creates the record and populates the first half, while after_model_request fills in the remaining fields.
@@ -30,7 +30,7 @@ api_call_log: list[ApiCall] = []
 
 hooks = Hooks()
 
-@hooks.on.before.model_request
+@hooks.on.before_model_request
 async def _record_request(ctx, request_context):
     """
     create a ApiCall record before each model API call is made 
@@ -41,12 +41,12 @@ async def _record_request(ctx, request_context):
         tool_names = [t.name for t in request_context.model_request_parameters.function_tools]
     except AttributeError:
         tool_names = []
-    api_call_log.append(ApiCall)(
+    api_call_log.append(ApiCall(
         model=request_context.model.model_name,
-        messages_count=len(msgs),
+        message_count=len(msgs),
         last_part=last_part,
         tools=tool_names,
-    )
+    ))
     return request_context
 
 @hooks.on.after_model_request

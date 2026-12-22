@@ -1,9 +1,10 @@
 from typing import Callable, Optional
 
 from rich.markdown import Heading, Markdown
-from rich.markdup import escape
+from rich.markup import escape
 from rich.padding import Padding
 from rich.rule import Rule
+from dataclasses import dataclass, field
 
 from .render import console, print_step, print_welcome_banner
 
@@ -16,7 +17,7 @@ class LeftAlignedHeading(Heading):
         text.justify="left"
         yield text
     
-Markdown.elements["heading_open"]=LeftAlignHeading
+Markdown.elements["heading_open"]=LeftAlignedHeading
 
 @dataclass
 class SessionState:
@@ -152,7 +153,7 @@ def cmd_api_detail(state: SessionState) -> bool:
         console.print(f"[bold]Call #{i}[/]")
         console.print(f"  Request:")
         console.print(f"    model:        {call.model}")
-        console.print(f"    messages:     {call.messages_count} 条")
+        console.print(f"    messages:     {call.message_count} 条")
         if call.last_part is not None:
             preview = _format_part_line(call.last_part)
             if preview:
@@ -168,7 +169,7 @@ def cmd_api_detail(state: SessionState) -> bool:
 COMMANDS = {
     "new": Command("new", "start a new conversation", cmd_new),
     "status": Command("status", "show current status of vonversation", cmd_status),
-    "api_detail": Command("api-detail", "show detail info of the lasted AIP call", cmd_api_detail),
+    "api-detail": Command("api-detail", "show details of the last API call", cmd_api_detail),
     "help": Command("help", "Disaplay avaialble commands", cmd_help),
     "exit": Command("exit", "exit", cmd_exit)
 }

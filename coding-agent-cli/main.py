@@ -11,6 +11,8 @@ from ui.commands import(
     print_welcome_banner
 )
 
+prompt_session = PromptSession()
+
 # PromptSession is more convenient than python's built-in input() because it supports:
 # cursor navigation: use the left and right arrows keys to move the cursor and edit text.
 # input history: remembers previously entered commands during the current session.
@@ -23,7 +25,7 @@ def read_user_input():
     """
     print_divider()
     try:
-        user_input=prompt_session.prompt(">").strip()
+        user_input=prompt_session.prompt("> ").strip()
     except (EOFError, KeyboardInterrupt):
         print()
         return None
@@ -37,7 +39,7 @@ def handle_command(user_input, state):
     return continue: the command has beedn handled. The main loop skips to the next iteration.
     return break: the command request that the main loop exit
     """
-    if not user_input.startwith("/"):
+    if not user_input.startswith("/"):
         return "pass"
     cmd_name = user_input[1:].split()[0]
     command = COMMANDS.get(cmd_name)
@@ -66,7 +68,7 @@ def main():
             continue
 
         action = handle_command(user_input, state)
-        if action == "break"
+        if action == "break":
             break
         if action == "continue":
             continue
@@ -74,7 +76,7 @@ def main():
         api_call_log.clear()
         result = agent.run_sync(
             user_input, message_history = state.history,
-            usage_limits=UssageLimits(request_limit=None),
+            usage_limits=UsageLimits(request_limit=None),
         )
         apply_result(state, result)
 

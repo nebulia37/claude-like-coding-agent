@@ -31,7 +31,7 @@ def run_command(command: str) -> str:
             command, shell = True, capture_output=True, text=True, errors="replace", timeout=10
         )
         output=result.stdout
-        if result.returncode ! = 0:
+        if result.returncode != 0:
             output += f"\n error: {result.stderr}"
     except subprocess.TimeoutExpired:
         return "[error] command execution timed out (10 seconds)"

@@ -6,6 +6,7 @@ import os
 import pydantic_ai
 from pydantic_ai import Agent
 from pydantic_ai.models.openai import OpenAIChatModel
+from pydantic_ai.providers.deepseek import DeepSeekProvider
 
 from .hooks import hooks
 from .tools import TOOLS
@@ -26,7 +27,7 @@ model=OpenAIChatModel(
 
 agent = Agent(
     model,
-    instruction=(
+    instructions=(
         "You are a coding assistant. You can read and write files and execute commands to help users with programming tasks.\n"
         "Workflow: First, understand the requirements, then write the code and run tests to verify it.\n"
         "If any errors occur, fix them and rerun the tests until the solution is confirmed to work."
