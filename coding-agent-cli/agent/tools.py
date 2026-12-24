@@ -33,6 +33,7 @@ def run_command(command: str) -> str:
         output=result.stdout
         if result.returncode != 0:
             output += f"\n error: {result.stderr}"
+        return output if output.strip() else "[Command executed successfully with no output]"
     except subprocess.TimeoutExpired:
         return "[error] command execution timed out (10 seconds)"
 

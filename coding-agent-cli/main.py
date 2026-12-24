@@ -1,5 +1,9 @@
 from prompt_toolkit import PromptSession
 from pydantic_ai.usage import UsageLimits
+from pydantic_graph import End
+from pydantic_ai import Agent
+import asyncio
+
 
 from agent import agent, MODEL_NAME, api_call_log
 from ui.commands import(
@@ -56,6 +60,33 @@ def apply_result(state, result):
     state.last_api_calls = list(api_call_log)
     print_agent_steps(result.new_messages())
 
+async def run_agent_loop(user_input, state):
+    api_call_log.clear()
+
+    async with agent.iter(
+        user_input, message_history=state.history,
+        usage_limits = UsageLimits(request_limit=None)
+    ) as run:
+        node = run.next_node
+        while not isinstance(node,End):
+            node = await run.next(node)
+
+            if Agent.is_call_tools_node(node):
+                for part in node.model_response.parts:
+                    print(part)
+
+            if Agent.is_model_request_node(node):
+                for part in node.request.parts:
+                    if part.part_kind=="tool-return":
+                        print(part)
+
+            #print("Node:", node)
+            #print("Node type:", type(node))
+            #print("Run result:", run.result)
+        
+        apply_result(state, run.result)
+        console.print()
+
 def main():
     state = SessionState(model_name=MODEL_NAME)
     print_welcome_banner("Coding Agent")
@@ -72,13 +103,9 @@ def main():
             break
         if action == "continue":
             continue
+        
 
-        api_call_log.clear()
-        result = agent.run_sync(
-            user_input, message_history = state.history,
-            usage_limits=UsageLimits(request_limit=None),
-        )
-        apply_result(state, result)
+        asyncio.run(run_agent_loop(user_input, state))
 
 if __name__ == "__main__":
     main()
